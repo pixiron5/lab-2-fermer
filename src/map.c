@@ -207,6 +207,13 @@ void adventure(Player *player, int *day, int *hour) {
             }
         }
         render_entities(entities, ent_count, map->cells);
+        char item_names_placeholder[MAX_ITEMS][MAX_NAME_LEN];
+        load_items(item_names_placeholder);
+        
+        int res_destroyed = 0;
+        int monsters_killed = 0;
+        char last_event[ENTITY_MAX_EVENTS_LEN];
+        last_event[0] = '\0';        
         
         int new_floor = 0;
         char direction_char;
@@ -214,11 +221,37 @@ void adventure(Player *player, int *day, int *hour) {
         while (1) {
             printf("\n--- Этаж %d ---\n", map->floor);
             show_hud(player, map->floor, *hour);
+            if (last_event[0] != '\0')
+                printf("Последнее событие: %s\n", last_event);
             print_map(map, hero_x, hero_y);
             printf("W/A/S/D — движение, Q — выход: ");
             scanf(" %c", &direction_char);
 
             Direction dir = char_to_direction(direction_char);
+                        if (dir == DIR_UP || dir == DIR_DOWN || dir == DIR_LEFT || dir == DIR_RIGHT) {
+                int hero_moved = 0;
+                last_event[0] = '\0';
+                entity_interact(player, entities, ent_count, hero_x, hero_y,
+                                direction_char, item_names_placeholder,
+                                last_event, &res_destroyed, &monsters_killed,
+                                &hero_moved, map->cells);
+                if (hero_moved) {
+                    if (direction_char == 'W' || direction_char == 'w') hero_y--;
+                    else if (direction_char == 'S' || direction_char == 's') hero_y++;
+                    else if (direction_char == 'A' || direction_char == 'a') hero_x--;
+                    else if (direction_char == 'D' || direction_char == 'd') hero_x++;
+                }
+                if (last_event[0] != '\0') {
+                    if (player->hp <= 0 || player->stamina <= 0) {
+                        printf("Вы обессилели! Спасательная служба доставляет вас домой.\n");
+                        player->gold /= 2;
+                        free_entities(&entities, ent_count);
+                        free_map(map);
+                        return;
+                    }
+                    continue;
+                }
+            }
 
             if (dir == DIR_QUIT) {
                 if (map->cells[hero_y][hero_x] == STAIRS_DOWN ||

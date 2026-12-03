@@ -43,5 +43,10 @@ typedef struct Entity {
 Entity *generate_entities(int map_width, int map_height, int floor_depth, int *out_count);
 void free_entities(Entity **entities, int count);
 void render_entities(Entity *entities, int count, char **cells);
-
+Entity *find_entity_at(Entity *entities, int count, int x, int y);
+void entity_interact(Player *player, Entity *entities, int count,
+                     int hero_x, int hero_y, char direction,
+                     char item_names[][MAX_NAME_LEN], char *last_event,
+                     int *res_destroyed, int *monsters_killed,
+                     int *hero_moved, char **cells);
 #endif
