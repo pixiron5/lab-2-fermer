@@ -56,10 +56,7 @@ void fill_map(Map *map) {
             if (i == 0 || i == map->height - 1 || j == 0 || j == map->width - 1) {
                 map->cells[i][j] = WALL;
             } else {
-                int r = rand() % 100;
-                if (r < 15) map->cells[i][j] = TREE;
-                else if (r < 30) map->cells[i][j] = STONE;
-                else map->cells[i][j] = FLOOR;
+                map->cells[i][j] = FLOOR;
             }
         }
     }

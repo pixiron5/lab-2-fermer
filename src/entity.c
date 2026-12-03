@@ -24,22 +24,22 @@ Entity *generate_entities(int map_width, int map_height, int floor_depth, int *o
             e->type = ENT_TREE;
             e->symbol = TREE;
             e->hp = e->max_hp = 10;
-            e->drop_item_id = 1; // Дерево
+            e->drop_item_id = 1; 
         } else if (r < 75) {
             e->type = ENT_ROCK;
             e->symbol = STONE;
             e->hp = e->max_hp = 15;
-            e->drop_item_id = 2; // Камень
+            e->drop_item_id = 2; 
         } else if (r < 85) {
             e->type = ENT_HEAL;
             e->symbol = '+';
             e->hp = e->max_hp = 20;
-            e->drop_item_id = 0; // Пусто
+            e->drop_item_id = 0; 
         } else {
             e->type = ENT_MONSTER;
             e->symbol = 'M';
             e->hp = e->max_hp = 20;
-            e->drop_item_id = -1; // Решим позже
+            e->drop_item_id = -1; 
         }
     }
     *out_count = count;

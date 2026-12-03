@@ -21,7 +21,7 @@ typedef struct Entity {
     int is_alive;
 } Entity;
 
-#define ENTITY_AREA_PERCENT      10
+#define ENTITY_AREA_PERCENT      25
 
 Entity *generate_entities(int map_width, int map_height, int floor_depth, int *out_count);
 void free_entities(Entity **entities, int count);
