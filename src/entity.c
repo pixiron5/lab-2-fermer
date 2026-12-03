@@ -170,3 +170,16 @@ void entity_interact(Player *player, Entity *entities, int count,
         strcat(last_event, ev);
     }
 }
+void write_adventure_report(const char *player_name, int day, int floor,
+                            int res_destroyed, int monsters_killed) {
+    FILE *f = fopen("diary.txt", "a");
+    if (f == NULL) {
+        printf("Ошибка: не удалось открыть diary.txt для отчёта!\n");
+        return;
+    }
+    fprintf(f, "=== Поход: %s, День %d, Этаж %d ===\n", player_name, day, floor);
+    fprintf(f, "Добыто ресурсов: %d, Побеждено монстров: %d\n\n",
+            res_destroyed, monsters_killed);
+    fclose(f);
+    printf("Отчёт о походе записан в diary.txt.\n");
+}

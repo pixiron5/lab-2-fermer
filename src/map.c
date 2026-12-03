@@ -207,6 +207,7 @@ void adventure(Player *player, int *day, int *hour) {
             }
         }
         render_entities(entities, ent_count, map->cells);
+        
         char item_names_placeholder[MAX_ITEMS][MAX_NAME_LEN];
         load_items(item_names_placeholder);
         
@@ -228,7 +229,8 @@ void adventure(Player *player, int *day, int *hour) {
             scanf(" %c", &direction_char);
 
             Direction dir = char_to_direction(direction_char);
-                        if (dir == DIR_UP || dir == DIR_DOWN || dir == DIR_LEFT || dir == DIR_RIGHT) {
+
+            if (dir == DIR_UP || dir == DIR_DOWN || dir == DIR_LEFT || dir == DIR_RIGHT) {
                 int hero_moved = 0;
                 last_event[0] = '\0';
                 entity_interact(player, entities, ent_count, hero_x, hero_y,
@@ -245,6 +247,7 @@ void adventure(Player *player, int *day, int *hour) {
                     if (player->hp <= 0 || player->stamina <= 0) {
                         printf("Вы обессилели! Спасательная служба доставляет вас домой.\n");
                         player->gold /= 2;
+                        write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
                         free_entities(&entities, ent_count);
                         free_map(map);
                         return;
@@ -257,6 +260,7 @@ void adventure(Player *player, int *day, int *hour) {
                 if (map->cells[hero_y][hero_x] == STAIRS_DOWN ||
                     !is_stairs_up_present(map) ||
                     !is_stairs_down_present(map)) {
+                    write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
                     free_entities(&entities, ent_count);
                     free_map(map);
                     printf("Вы вышли из башни. Золото сохранено.\n");
@@ -293,6 +297,7 @@ void adventure(Player *player, int *day, int *hour) {
                     printf("Вы обессилели! Спасательная служба доставляет вас домой.\n");
                     player->gold /= 2;
                     printf("За услуги списана половина золота. Осталось: %d\n", player->gold);
+                    write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
                     free_entities(&entities, ent_count);
                     free_map(map);
                     return;
@@ -301,6 +306,7 @@ void adventure(Player *player, int *day, int *hour) {
                     printf("Наступила ночь! Вы засыпаете прямо в башне.\n");
                     player->gold /= 2;
                     printf("Вас доставили домой. Осталось золота: %d\n", player->gold);
+                    write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
                     free_entities(&entities, ent_count);
                     free_map(map);
                     return;
@@ -319,6 +325,7 @@ void adventure(Player *player, int *day, int *hour) {
                     printf("Вы обессилели! Спасательная служба доставляет вас домой.\n");
                     player->gold /= 2;
                     printf("За услуги списана половина золота. Осталось: %d\n", player->gold);
+                    write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
                     free_entities(&entities, ent_count);
                     free_map(map);
                     return;
@@ -330,6 +337,7 @@ void adventure(Player *player, int *day, int *hour) {
                     collapse_floor(map, hero_x, hero_y);
                     if (map->cells[hero_y][hero_x] == ABYSS) {
                         printf("Вы провалились в бездну! Игра окончена.\n");
+                        write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
                         free_entities(&entities, ent_count);
                         free_map(map);
                         return;
@@ -340,9 +348,14 @@ void adventure(Player *player, int *day, int *hour) {
                 }
             }
         }
+        if (!new_floor) {
+            write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
+            free_entities(&entities, ent_count);
+            free_map(map);
+            return;
+        }
         free_entities(&entities, ent_count);
         free_map(map);
-        if (!new_floor) return;
         floor++;
     }
 }

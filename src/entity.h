@@ -49,4 +49,6 @@ void entity_interact(Player *player, Entity *entities, int count,
                      char item_names[][MAX_NAME_LEN], char *last_event,
                      int *res_destroyed, int *monsters_killed,
                      int *hero_moved, char **cells);
+void write_adventure_report(const char *player_name, int day, int floor,
+                            int res_destroyed, int monsters_killed);                     
 #endif
