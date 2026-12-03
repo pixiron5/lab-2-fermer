@@ -195,6 +195,22 @@ void adventure(Player *player, int *day, int *hour) {
         map->cells[hero_y][hero_x] = STAIRS_DOWN;
         place_stairs(map, STAIRS_UP);
 
+        int ent_count = 0;
+        Entity *entities = generate_entities(map->width, map->height, floor, &ent_count);
+        for (int i = 0; i < ent_count; i++) {
+            int placed = 0;
+            for (int attempt = 0; attempt < 1000 && !placed; attempt++) {
+                int ex = 1 + rand() % (map->width - 2);
+                int ey = 1 + rand() % (map->height - 2);
+                if (map->cells[ey][ex] == FLOOR) {
+                    entities[i].x = ex;
+                    entities[i].y = ey;
+                    placed = 1;
+                }
+            }
+        }
+        render_entities(entities, ent_count, map->cells);
+        
         int new_floor = 0;
         char direction_char;
 
@@ -291,6 +307,7 @@ void adventure(Player *player, int *day, int *hour) {
         }
         free_map(map);
         if (!new_floor) return;
+        free_entities(&entities, ent_count);
         floor++;
     }
 }

@@ -3,6 +3,7 @@
 
 #include "utils.h"
 #include "player.h"
+#include "entity.h"
 
 typedef struct {
     char **cells;
