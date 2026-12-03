@@ -16,6 +16,10 @@ Player *create_player(void) {
     p->max_stamina = 50;
     p->stamina = 50;
     p->gold = 0;
+    p->attack = 5;        
+    p->defense = 2;       
+    p->crit_chance = 15;  
+    p->dodge_chance = 10; 
     p->x = 0;
     p->y = 0;
     for (int i = 0; i < INVENTORY_SIZE; i++) p->inventory[i] = 0;

@@ -17,11 +17,28 @@ typedef struct Entity {
     int x, y;
     int hp, max_hp;
     int attack;
+    int defense;       // <-- НОВОЕ
     int drop_item_id;
+    int gold_reward;   // <-- НОВОЕ
+    int crit_chance;   // <-- НОВОЕ
+    int dodge_chance;  // <-- НОВОЕ
     int is_alive;
 } Entity;
 
 #define ENTITY_AREA_PERCENT      25
+#define ENTITY_GROWTH_FACTOR     1.3f  // <-- НОВОЕ
+#define ENTITY_BASE_TREE_HP      10    // <-- НОВОЕ
+#define ENTITY_BASE_ROCK_HP      15    // <-- НОВОЕ
+#define ENTITY_BASE_HEAL_HP      20    // <-- НОВОЕ
+#define ENTITY_BASE_MONSTER_HP   20    // <-- НОВОЕ
+#define ENTITY_BASE_MONSTER_ATK  4     // <-- НОВОЕ
+#define ENTITY_BASE_MONSTER_DEF  1     // <-- НОВОЕ
+#define ENTITY_BASE_MONSTER_GOLD 15    // <-- НОВОЕ
+#define ENTITY_TREE_DROP_ID      1     // <-- НОВОЕ
+#define ENTITY_ROCK_DROP_ID      2     // <-- НОВОЕ
+#define ENTITY_MONSTER_CRIT      10    // <-- НОВОЕ
+#define ENTITY_MONSTER_DODGE     5     // <-- НОВОЕ
+#define ENTITY_MAX_EVENTS_LEN    256   // <-- НОВОЕ
 
 Entity *generate_entities(int map_width, int map_height, int floor_depth, int *out_count);
 void free_entities(Entity **entities, int count);

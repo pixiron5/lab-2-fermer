@@ -224,6 +224,7 @@ void adventure(Player *player, int *day, int *hour) {
                 if (map->cells[hero_y][hero_x] == STAIRS_DOWN ||
                     !is_stairs_up_present(map) ||
                     !is_stairs_down_present(map)) {
+                    free_entities(&entities, ent_count);
                     free_map(map);
                     printf("Вы вышли из башни. Золото сохранено.\n");
                     return;
@@ -259,6 +260,7 @@ void adventure(Player *player, int *day, int *hour) {
                     printf("Вы обессилели! Спасательная служба доставляет вас домой.\n");
                     player->gold /= 2;
                     printf("За услуги списана половина золота. Осталось: %d\n", player->gold);
+                    free_entities(&entities, ent_count);
                     free_map(map);
                     return;
                 }
@@ -266,6 +268,7 @@ void adventure(Player *player, int *day, int *hour) {
                     printf("Наступила ночь! Вы засыпаете прямо в башне.\n");
                     player->gold /= 2;
                     printf("Вас доставили домой. Осталось золота: %d\n", player->gold);
+                    free_entities(&entities, ent_count);
                     free_map(map);
                     return;
                 }
@@ -283,6 +286,7 @@ void adventure(Player *player, int *day, int *hour) {
                     printf("Вы обессилели! Спасательная служба доставляет вас домой.\n");
                     player->gold /= 2;
                     printf("За услуги списана половина золота. Осталось: %d\n", player->gold);
+                    free_entities(&entities, ent_count);
                     free_map(map);
                     return;
                 }
@@ -293,6 +297,7 @@ void adventure(Player *player, int *day, int *hour) {
                     collapse_floor(map, hero_x, hero_y);
                     if (map->cells[hero_y][hero_x] == ABYSS) {
                         printf("Вы провалились в бездну! Игра окончена.\n");
+                        free_entities(&entities, ent_count);
                         free_map(map);
                         return;
                     }
@@ -302,9 +307,9 @@ void adventure(Player *player, int *day, int *hour) {
                 }
             }
         }
+        free_entities(&entities, ent_count);
         free_map(map);
         if (!new_floor) return;
-        free_entities(&entities, ent_count);
         floor++;
     }
 }

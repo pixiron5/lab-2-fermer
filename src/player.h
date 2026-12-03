@@ -25,6 +25,10 @@
         int stamina;
         int max_stamina;
         int gold;
+        int attack;        
+        int defense;       
+        int crit_chance;   
+        int dodge_chance;  
         int x, y;
         int inventory[INVENTORY_SIZE];
         Equipment equipment[EQUIP_SLOTS];

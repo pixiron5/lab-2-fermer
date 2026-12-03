@@ -13,34 +13,48 @@ Entity *generate_entities(int map_width, int map_height, int floor_depth, int *o
         return NULL;
     }
 
+    float mult = 1.0f;
+    for (int i = 1; i < floor_depth; i++) mult *= ENTITY_GROWTH_FACTOR;
+
     for (int i = 0; i < count; i++) {
         Entity *e = &entities[i];
         e->is_alive = 1;
-        e->x = e->y = -1;
-        e->attack = 0;
+        e->crit_chance = 0;
+        e->dodge_chance = 0;
+        e->gold_reward = 0;
+        e->defense = 0;
 
         int r = rand() % 100;
         if (r < 45) {
             e->type = ENT_TREE;
             e->symbol = TREE;
-            e->hp = e->max_hp = 10;
-            e->drop_item_id = 1; 
+            e->hp = e->max_hp = (int)(ENTITY_BASE_TREE_HP * mult);
+            e->attack = 0;
+            e->drop_item_id = ENTITY_TREE_DROP_ID;
         } else if (r < 75) {
             e->type = ENT_ROCK;
             e->symbol = STONE;
-            e->hp = e->max_hp = 15;
-            e->drop_item_id = 2; 
+            e->hp = e->max_hp = (int)(ENTITY_BASE_ROCK_HP * mult);
+            e->attack = 0;
+            e->drop_item_id = ENTITY_ROCK_DROP_ID;
         } else if (r < 85) {
             e->type = ENT_HEAL;
             e->symbol = '+';
-            e->hp = e->max_hp = 20;
-            e->drop_item_id = 0; 
+            e->hp = e->max_hp = (int)(ENTITY_BASE_HEAL_HP * mult);
+            e->attack = 0;
+            e->drop_item_id = 0;
         } else {
             e->type = ENT_MONSTER;
             e->symbol = 'M';
-            e->hp = e->max_hp = 20;
-            e->drop_item_id = -1; 
+            e->hp = e->max_hp = (int)(ENTITY_BASE_MONSTER_HP * mult);
+            e->attack = (int)(ENTITY_BASE_MONSTER_ATK * mult);
+            e->defense = (int)(ENTITY_BASE_MONSTER_DEF * mult);
+            e->gold_reward = (int)(ENTITY_BASE_MONSTER_GOLD * mult);
+            e->drop_item_id = -1;
+            e->crit_chance = ENTITY_MONSTER_CRIT;
+            e->dodge_chance = ENTITY_MONSTER_DODGE;
         }
+        e->x = e->y = -1;
     }
     *out_count = count;
     return entities;
