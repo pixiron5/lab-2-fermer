@@ -20,6 +20,8 @@
 #define COLLAPSE_INTERVAL 5
 #define GOLD_PER_FLOOR 10
 
+typedef struct Player Player;
+
 typedef enum {
     DIR_NONE = 0,
     DIR_UP,
