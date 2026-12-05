@@ -162,6 +162,98 @@ int is_stairs_down_present(Map *map) {
     return 0;
 }
 
+char input_get_command(void) {
+    char direction_char;
+    scanf(" %c", &direction_char);
+    return direction_char;
+}
+
+void render_game(Player *player, Map *map, int hero_x, int hero_y, int hour, const char *last_event) {
+    printf("\n--- Этаж %d ---\n", map->floor);
+    show_hud(player, map->floor, hour);
+    if (last_event[0] != '\0')
+        printf("Последнее событие: %s\n", last_event);
+    print_map(map, hero_x, hero_y);
+    printf("W/A/S/D — движение, Q — выход: ");
+}
+
+int update_game(Player *player, Map *map, int *hero_x, int *hero_y, int *day, int *hour,
+                Entity *entities, int ent_count, char direction_char,
+                char item_names[][MAX_NAME_LEN], char *last_event,
+                int *res_destroyed, int *monsters_killed) {
+    Direction dir = char_to_direction(direction_char);
+
+    if (dir == DIR_UP || dir == DIR_DOWN || dir == DIR_LEFT || dir == DIR_RIGHT) {
+        int hero_moved = 0;
+        last_event[0] = '\0';
+        entity_interact(player, entities, ent_count, *hero_x, *hero_y,
+                        direction_char, item_names, last_event,
+                        res_destroyed, monsters_killed, &hero_moved, map->cells);
+        if (hero_moved) {
+            if (direction_char == 'W' || direction_char == 'w') (*hero_y)--;
+            else if (direction_char == 'S' || direction_char == 's') (*hero_y)++;
+            else if (direction_char == 'A' || direction_char == 'a') (*hero_x)--;
+            else if (direction_char == 'D' || direction_char == 'd') (*hero_x)++;
+        }
+        if (last_event[0] != '\0') {
+            if (player->hp <= 0 || player->stamina <= 0) {
+                return 1;
+            }
+            return 0;
+        }
+    }
+
+    if (dir == DIR_QUIT) {
+        if (map->cells[*hero_y][*hero_x] == STAIRS_DOWN ||
+            !is_stairs_up_present(map) ||
+            !is_stairs_down_present(map)) {
+            return 2;
+        } else {
+            printf("Выход работает только на лестнице вниз (D)!\n");
+            return 0;
+        }
+    }
+
+    if (dir == DIR_NONE) {
+        printf("Неизвестная команда!\n");
+        while (getchar() != '\n');
+        return 0;
+    }
+
+    int nx = *hero_x, ny = *hero_y;
+    switch (dir) {
+        case DIR_UP:    ny--; break;
+        case DIR_DOWN:  ny++; break;
+        case DIR_LEFT:  nx--; break;
+        case DIR_RIGHT: nx++; break;
+        default: break;
+    }
+
+    if (nx < 0 || nx >= map->width || ny < 0 || ny >= map->height) return 0;
+
+    if (map->cells[ny][nx] == STAIRS_UP) {
+        player->stamina -= 5;
+        (*hour)++;
+        if (*hour >= 24) { *hour = 0; (*day)++; }
+
+        if (player->stamina <= 0) return 1;
+        if (*hour >= 2 && *hour < 8) return 1;
+
+        int reward = GOLD_PER_FLOOR * map->floor;
+        player->gold += reward;
+        printf("Вы поднимаетесь на этаж %d! Получено %d золота.\n", map->floor + 1, reward);
+        return 3;
+    }
+
+    if (move_hero(map, hero_x, hero_y, direction_char)) {
+        player->stamina--;
+        if (player->stamina <= 0) return 1;
+        return 0;
+    }
+
+    return 0;
+}
+
 void adventure(Player *player, int *day, int *hour) {
     if (player == NULL) {
         printf("Сначала создайте персонажа!\n");
@@ -207,147 +299,64 @@ void adventure(Player *player, int *day, int *hour) {
             }
         }
         render_entities(entities, ent_count, map->cells);
-        
+
         char item_names_placeholder[MAX_ITEMS][MAX_NAME_LEN];
         load_items(item_names_placeholder);
-        
+
         int res_destroyed = 0;
         int monsters_killed = 0;
         char last_event[ENTITY_MAX_EVENTS_LEN];
-        last_event[0] = '\0';        
-        
+        last_event[0] = '\0';
+
         int new_floor = 0;
-        char direction_char;
 
         while (1) {
-            printf("\n--- Этаж %d ---\n", map->floor);
-            show_hud(player, map->floor, *hour);
-            if (last_event[0] != '\0')
-                printf("Последнее событие: %s\n", last_event);
-            print_map(map, hero_x, hero_y);
-            printf("W/A/S/D — движение, Q — выход: ");
-            scanf(" %c", &direction_char);
+            render_game(player, map, hero_x, hero_y, *hour, last_event);
 
-            Direction dir = char_to_direction(direction_char);
+            char direction_char = input_get_command();
 
-            if (dir == DIR_UP || dir == DIR_DOWN || dir == DIR_LEFT || dir == DIR_RIGHT) {
-                int hero_moved = 0;
-                last_event[0] = '\0';
-                entity_interact(player, entities, ent_count, hero_x, hero_y,
-                                direction_char, item_names_placeholder,
-                                last_event, &res_destroyed, &monsters_killed,
-                                &hero_moved, map->cells);
-                if (hero_moved) {
-                    if (direction_char == 'W' || direction_char == 'w') hero_y--;
-                    else if (direction_char == 'S' || direction_char == 's') hero_y++;
-                    else if (direction_char == 'A' || direction_char == 'a') hero_x--;
-                    else if (direction_char == 'D' || direction_char == 'd') hero_x++;
-                }
-                if (last_event[0] != '\0') {
-                    if (player->hp <= 0 || player->stamina <= 0) {
-                        printf("Вы обессилели! Спасательная служба доставляет вас домой.\n");
-                        player->gold /= 2;
-                        write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
-                        free_entities(&entities, ent_count);
-                        free_map(map);
-                        return;
-                    }
-                    continue;
-                }
+            int status = update_game(player, map, &hero_x, &hero_y, day, hour,
+                                     entities, ent_count, direction_char,
+                                     item_names_placeholder, last_event,
+                                     &res_destroyed, &monsters_killed);
+
+            if (status == 1) {
+                printf("Вы обессилели! Спасательная служба доставляет вас домой.\n");
+                player->gold /= 2;
+                write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
+                free_entities(&entities, ent_count);
+                free_map(map);
+                return;
             }
-
-            if (dir == DIR_QUIT) {
-                if (map->cells[hero_y][hero_x] == STAIRS_DOWN ||
-                    !is_stairs_up_present(map) ||
-                    !is_stairs_down_present(map)) {
-                    write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
-                    free_entities(&entities, ent_count);
-                    free_map(map);
-                    printf("Вы вышли из башни. Золото сохранено.\n");
-                    return;
-                } else {
-                    printf("Выход работает только на лестнице вниз (D)!\n");
-                }
-                continue;
+            if (status == 2) {
+                write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
+                free_entities(&entities, ent_count);
+                free_map(map);
+                printf("Вы вышли из башни. Золото сохранено.\n");
+                return;
             }
-
-            if (dir == DIR_NONE) {
-                printf("Неизвестная команда!\n");
-                while (getchar() != '\n');
-                continue;
-            }
-
-            int nx = hero_x, ny = hero_y;
-            switch (dir) {
-                case DIR_UP:    ny--; break;
-                case DIR_DOWN:  ny++; break;
-                case DIR_LEFT:  nx--; break;
-                case DIR_RIGHT: nx++; break;
-                default: break;
-            }
-
-            if (nx < 0 || nx >= map->width || ny < 0 || ny >= map->height) continue;
-
-            if (map->cells[ny][nx] == STAIRS_UP) {
-                player->stamina -= 5;
-                (*hour)++;
-                if (*hour >= 24) { *hour = 0; (*day)++; }
-
-                if (player->stamina <= 0) {
-                    printf("Вы обессилели! Спасательная служба доставляет вас домой.\n");
-                    player->gold /= 2;
-                    printf("За услуги списана половина золота. Осталось: %d\n", player->gold);
-                    write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
-                    free_entities(&entities, ent_count);
-                    free_map(map);
-                    return;
-                }
-                if (*hour >= 2 && *hour < 8) {
-                    printf("Наступила ночь! Вы засыпаете прямо в башне.\n");
-                    player->gold /= 2;
-                    printf("Вас доставили домой. Осталось золота: %d\n", player->gold);
-                    write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
-                    free_entities(&entities, ent_count);
-                    free_map(map);
-                    return;
-                }
-
-                int reward = GOLD_PER_FLOOR * floor;
-                player->gold += reward;
-                printf("Вы поднимаетесь на этаж %d! Получено %d золота.\n", floor + 1, reward);
+            if (status == 3) {
                 new_floor = 1;
                 break;
             }
 
-            if (move_hero(map, &hero_x, &hero_y, direction_char)) {
-                player->stamina--;
-                if (player->stamina <= 0) {
-                    printf("Вы обессилели! Спасательная служба доставляет вас домой.\n");
-                    player->gold /= 2;
-                    printf("За услуги списана половина золота. Осталось: %d\n", player->gold);
+            steps++;
+            if (steps % COLLAPSE_INTERVAL == 0) {
+                printf("Пол начинает рушиться!\n");
+                collapse_floor(map, hero_x, hero_y);
+                if (map->cells[hero_y][hero_x] == ABYSS) {
+                    printf("Вы провалились в бездну! Игра окончена.\n");
                     write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
                     free_entities(&entities, ent_count);
                     free_map(map);
                     return;
                 }
-
-                steps++;
-                if (steps % COLLAPSE_INTERVAL == 0) {
-                    printf("Пол начинает рушиться!\n");
-                    collapse_floor(map, hero_x, hero_y);
-                    if (map->cells[hero_y][hero_x] == ABYSS) {
-                        printf("Вы провалились в бездну! Игра окончена.\n");
-                        write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
-                        free_entities(&entities, ent_count);
-                        free_map(map);
-                        return;
-                    }
-                    if (!is_stairs_up_present(map)) {
-                        printf("Лестница вверх провалилась! Нужно срочно эвакуироваться.\n");
-                    }
+                if (!is_stairs_up_present(map)) {
+                    printf("Лестница вверх провалилась! Нужно срочно эвакуироваться.\n");
                 }
             }
         }
+
         if (!new_floor) {
             write_adventure_report(player->name, *day, floor, res_destroyed, monsters_killed);
             free_entities(&entities, ent_count);

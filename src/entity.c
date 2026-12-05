@@ -105,6 +105,7 @@ void entity_interact(Player *player, Entity *entities, int count,
     else if (direction == 'A' || direction == 'a') tx--;
     else if (direction == 'D' || direction == 'd') tx++;
 
+    
     Entity *e = find_entity_at(entities, count, tx, ty);
     if (e == NULL) return;
 
