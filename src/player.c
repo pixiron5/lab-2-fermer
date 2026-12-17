@@ -36,15 +36,18 @@ Player *create_player(void) {
         p->equipment[i].bonus_stamina = 0;
         p->equipment[i].is_equipped = 0;
     }
+    p->stats.total_steps = 0;
+    p->stats.trees_cut = 0;
+    p->stats.stones_mined = 0;
+    p->stats.medkits_collected = 0;
+    p->stats.monsters_killed = 0;
+    p->stats.max_floor = 0;
+    p->stats.max_damage_dealt = 0;
+    p->stats.max_damage_taken = 0;
+    p->stats.min_floor_time_sec = 0;
+    p->stats.total_play_time_sec = 0;
     printf("Добро пожаловать, %s!\n", p->name);
     return p;
-}
-
-void free_player(Player **player) {
-    if (*player == NULL) return;
-    printf("Память структуры по адресу %p освобождена\n", (void*)*player);
-    free(*player);
-    *player = NULL;
 }
 
 void show_player(Player *player, char names[][MAX_NAME_LEN], int day, int hour) {
@@ -272,4 +275,35 @@ void equipment_menu(Player *player) {
             printf("Неверный выбор!\n");
         }
     }
+}
+void show_stats(Player *player) {
+    if (player == NULL) {
+        printf("Персонаж не создан!\n");
+        return;
+    }
+    printf("\n=== Статистика героя %s ===\n", player->name);
+    printf("Всего шагов в походах: %d\n", player->stats.total_steps);
+    printf("Срублено деревьев: %d\n", player->stats.trees_cut);
+    printf("Добыто камней: %d\n", player->stats.stones_mined);
+    printf("Собрано аптечек: %d\n", player->stats.medkits_collected);
+    printf("Побеждено монстров: %d\n", player->stats.monsters_killed);
+    printf("Макс. достигнутый этаж: %d\n", player->stats.max_floor);
+    printf("Макс. нанесённый урон: %d\n", player->stats.max_damage_dealt);
+    printf("Макс. полученный урон: %d\n", player->stats.max_damage_taken);
+    if (player->stats.min_floor_time_sec > 0)
+        printf("Рекорд скорости этажа: %d сек\n", player->stats.min_floor_time_sec);
+    else
+        printf("Рекорд скорости этажа: нет\n");
+    printf("Суммарное время в игре: %d сек (%d мин)\n",
+           player->stats.total_play_time_sec,
+           player->stats.total_play_time_sec / 60);
+    printf("================================\n");
+}
+
+void free_player(Player **player) {
+    if (*player == NULL) return;
+    show_stats(*player);
+    printf("Память структуры по адресу %p освобождена\n", (void*)*player);
+    free(*player);
+    *player = NULL;
 }

@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "entity.h"
-#include <string.h> 
+#include <string.h>
 
 Entity *generate_entities(int map_width, int map_height, int floor_depth, int *out_count) {
     int area = map_width * map_height;
@@ -76,6 +76,7 @@ void render_entities(Entity *entities, int count, char **cells) {
         }
     }
 }
+
 static int roll_percent(void) {
     return rand() % 100;
 }
@@ -105,7 +106,6 @@ void entity_interact(Player *player, Entity *entities, int count,
     else if (direction == 'A' || direction == 'a') tx--;
     else if (direction == 'D' || direction == 'd') tx++;
 
-    
     Entity *e = find_entity_at(entities, count, tx, ty);
     if (e == NULL) return;
 
@@ -116,6 +116,7 @@ void entity_interact(Player *player, Entity *entities, int count,
         if (player->hp > player->max_hp) player->hp = player->max_hp;
         player->stamina += heal_st;
         if (player->stamina > player->max_stamina) player->stamina = player->max_stamina;
+        player->stats.medkits_collected++;
         e->is_alive = 0;
         cells[e->y][e->x] = FLOOR;
         sprintf(last_event, "Вы подобрали аптечку: +%d HP, +%d выносливости.", heal_hp, heal_st);
@@ -136,6 +137,7 @@ void entity_interact(Player *player, Entity *entities, int count,
     if (is_crit) dmg *= 2;
 
     e->hp -= dmg;
+    if (dmg > player->stats.max_damage_dealt) player->stats.max_damage_dealt = dmg;
     char ev[ENTITY_MAX_EVENTS_LEN];
     sprintf(ev, "Вы нанесли %d урона%s. ", dmg, is_crit ? " (КРИТ!)" : "");
     strcat(last_event, ev);
@@ -145,6 +147,8 @@ void entity_interact(Player *player, Entity *entities, int count,
         cells[e->y][e->x] = FLOOR;
         if (e->type == ENT_TREE || e->type == ENT_ROCK) {
             (*res_destroyed)++;
+            if (e->type == ENT_TREE) player->stats.trees_cut++;
+            else player->stats.stones_mined++;
             int placed = 0;
             for (int i = 0; i < INVENTORY_SIZE; i++) {
                 if (player->inventory[i] == 0) {
@@ -158,6 +162,7 @@ void entity_interact(Player *player, Entity *entities, int count,
             if (!placed) strcat(last_event, "Рюкзак полон!");
         } else if (e->type == ENT_MONSTER) {
             (*monsters_killed)++;
+            player->stats.monsters_killed++;
             player->gold += e->gold_reward;
             sprintf(ev, "Монстр повержен! +%d золота.", e->gold_reward);
             strcat(last_event, ev);
@@ -167,10 +172,12 @@ void entity_interact(Player *player, Entity *entities, int count,
         int mcrit = (e->crit_chance > 0 && roll_percent() < e->crit_chance);
         if (mcrit) mdmg *= 2;
         player->hp -= mdmg;
+        if (mdmg > player->stats.max_damage_taken) player->stats.max_damage_taken = mdmg;
         sprintf(ev, "Монстр бьёт на %d%s.", mdmg, mcrit ? " (КРИТ!)" : "");
         strcat(last_event, ev);
     }
 }
+
 void write_adventure_report(const char *player_name, int day, int floor,
                             int res_destroyed, int monsters_killed) {
     FILE *f = fopen("diary.txt", "a");
