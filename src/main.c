@@ -6,7 +6,7 @@
 #include "map.h"
 #include "save.h"
 
-int main(void) {
+int main(int argc, char *argv[]) {
     int current_day = 1;
     int current_hour = 8;
     Player *player = NULL;
@@ -17,6 +17,14 @@ int main(void) {
     int choice;
 
     srand(time(NULL));
+
+    if (argc > 1) {
+        if (load_player(&player, &current_day, &current_hour, argv[1])) {
+            printf("Автозагрузка из %s выполнена.\n", argv[1]);
+        } else {
+            printf("Не удалось загрузить %s. Запуск без загрузки.\n", argv[1]);
+        }
+    }
 
     while (1) {
         printf("\n=== День %d, %02d:00 ===\n", current_day, current_hour);
