@@ -4,6 +4,7 @@
 #include "utils.h"
 #include "player.h"
 #include "map.h"
+#include "save.h"
 
 int main(void) {
     int current_day = 1;
@@ -32,14 +33,35 @@ int main(void) {
         printf("[10] Отправиться в приключение\n");
         printf("[11] Управление временем\n");
         printf("[12] Снаряжение\n");
+        printf("[S] Сохранить персонажа\n");
+        printf("[L] Загрузить персонажа\n");
+        printf("[P] Показать статистику\n");
         printf("Ваш выбор: ");
 
-        if (scanf("%d", &choice) != 1) {
-            printf("Ошибка: нужно ввести число!\n");
+        char input[16];
+        if (scanf("%15s", input) != 1) {
             while (getchar() != '\n');
             continue;
         }
         while (getchar() != '\n');
+
+        if (input[0] == 'S' || input[0] == 's') {
+            save_player(player, current_day, current_hour, "save.txt");
+            continue;
+        }
+        if (input[0] == 'L' || input[0] == 'l') {
+            load_player(&player, &current_day, &current_hour, "save.txt");
+            continue;
+        }
+        if (input[0] == 'P' || input[0] == 'p') {
+            show_stats(player);
+            continue;
+        }
+
+        if (sscanf(input, "%d", &choice) != 1) {
+            printf("Неверный пункт меню!\n");
+            continue;
+        }
 
         switch (choice) {
             case 0:
@@ -111,7 +133,7 @@ int main(void) {
             case 11:
                 time_menu(&current_day, &current_hour, player);
                 break;
-            
+
             case 12:
                 if (player == NULL) { printf("Сначала создайте персонажа!\n"); break; }
                 equipment_menu(player);
