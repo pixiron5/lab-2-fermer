@@ -1,8 +1,14 @@
 build/
+cmake-build-*/
+.idea/
 .vscode/
 *.o
 *.out
 *.exe
+*.obj
+*.bin
+*.bak
+*.log
 hello
 diary.txt
 output.txt

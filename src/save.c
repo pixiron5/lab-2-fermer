@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "save.h"
 
 int save_player(Player *player, int day, int hour, const char *filename) {
@@ -39,6 +40,8 @@ int save_player(Player *player, int day, int hour, const char *filename) {
             player->stats.monsters_killed, player->stats.max_floor,
             player->stats.max_damage_dealt, player->stats.max_damage_taken,
             player->stats.min_floor_time_sec, player->stats.total_play_time_sec);
+
+    fprintf(f, "%ld\n", (long)time(NULL));
 
     fclose(f);
     printf("Персонаж сохранён в %s.\n", filename);
@@ -104,6 +107,22 @@ int load_player(Player **player, int *day, int *hour, const char *filename) {
         free(p);
         fclose(f);
         return 0;
+    }
+
+    long saved_time = 0;
+    if (fscanf(f, "%ld", &saved_time) == 1 && saved_time > 0) {
+        long now = (long)time(NULL);
+        long diff = now - saved_time;
+        if (diff > 0) {
+            long minutes = diff / 60;
+            if (minutes > 1440) minutes = 1440;
+            if (minutes > 0) {
+                int income = (int)(minutes * 2);
+                p->gold += income;
+                printf("Вы отсутствовали %ld минут. Ваша ферма заработала %d золота!\n",
+                       minutes, income);
+            }
+        }
     }
 
     fclose(f);
